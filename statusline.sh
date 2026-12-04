@@ -104,6 +104,13 @@ dir_part=$(printf ' %b%s/%b%s%b' "$C_DARK_GRAY" "$dir_parent" "$C_BLUE" "$dir_na
 # Context window usage
 context_part=""
 
+# Percentage of the full window, not stdin's used_percentage: Claude Code now
+# counts that one up to the autocompact threshold (120k on a 1M window with
+# autocompact at 400k shows as 30%). Fall back to it only when size is unknown.
+if [ "$size" -gt 0 ] 2>/dev/null; then
+    pct=$((current * 100 / size))
+fi
+
 # Format total size (1M for 1000k, otherwise Nk)
 if [ $((size / 1000)) -ge 1000 ]; then
     size_fmt="$((size / 1000000))M"

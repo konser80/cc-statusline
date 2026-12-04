@@ -16,7 +16,7 @@ Everything comes from the stdin JSON, except: the keychain lookup, the Fable lim
 
 - **Directory**: last 3 path components.
 - **Git**: branch and clean/dirty status.
-- **Context**: raw `.context_window.used_percentage` with a bar. Percentage green ≤40%, yellow 40–65%, orange 65–80%, red >80%; the bar stays dark gray up to 40%, then follows the percentage colour. 40% is low on purpose: it is already 400k tokens in a 1M window. Token count = `input_tokens + cache_creation_input_tokens + cache_read_input_tokens`.
+- **Context**: tokens ÷ `.context_window.context_window_size` with a bar (stdin `used_percentage` only when the size is missing). Percentage green ≤40%, yellow 40–65%, orange 65–80%, red >80%; the bar stays dark gray up to 40%, then follows the percentage colour. 40% is low on purpose: it is already 400k tokens in a 1M window. Token count = `input_tokens + cache_creation_input_tokens + cache_read_input_tokens`.
 - **Cache countdown**: glued to the token count (`40k/200k ❄8m`), see below.
 - **CLAUDE.md size** (`md:18k`): bytes of `<.workspace.project_dir>/CLAUDE.md` only (no `.claude/CLAUDE.md`, `CLAUDE.local.md` or `@imports`), KB rounded down. Hidden below 15 KB, dark gray from 15, yellow from 25, red from 40.
 - **Model** with effort glued on (`opus 5.5·m`): `.effort.level` as `l`/`m`/`h`/`x`, `max` spelled out, no suffix when absent. Non-`claude-*` models (OpenRouter) get a `⤳` icon.
@@ -28,7 +28,7 @@ Everything comes from the stdin JSON, except: the keychain lookup, the Fable lim
 ## Rules
 
 - Don't move 5h/7d back to the API — stdin has them.
-- The context bar shows `used_percentage` unmodified. Do NOT reintroduce a "percentage until autocompact" recalculation: the autocompact threshold is user-configurable, so no hardcoded constant can be right.
+- The context bar shows the share of the full window. Don't use stdin `used_percentage`: since ~2.1.33x Claude Code counts it up to the autocompact threshold (120k/1M with autocompact at 400k → 30%). Don't hardcode an autocompact constant either: the threshold is user-configurable.
 - Don't use `printf` with captured output containing `%` — use string concatenation.
 - Network calls never block a render: they run in a background subshell behind a mkdir lock, the render uses whatever is cached, curl has `--fail --max-time 5`, and caches are written via temp file + `mv` only from a valid response.
 
